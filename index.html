@@ -221,6 +221,33 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
 .me-row b{font-weight:500;color:var(--mute)}
 .me-row button{color:var(--blue)}
 
+/* ───── A Point 積分 / 生物辨識 ───── */
+.pts-card{display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:12px 16px 0;padding:13px 16px;border-radius:16px;
+  background:linear-gradient(100deg,#FFF4D6,#FFE7A3);color:#6B4A00;text-align:left}
+.pts-ic{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FFC53D,#F59E0B);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.pts-t{flex:1;font-size:14.5px;font-weight:600}
+.pts-n{font-size:18px;font-weight:700}
+.chev{font-size:20px;opacity:.6}
+.page-pts{background:var(--bg)}
+.pts-hero{padding:0 20px 58px;color:#fff;background:linear-gradient(160deg,#F5A524,#E5780B);border-radius:0 0 36px 36px}
+.pts-hero .topbar{padding-left:0;padding-right:0}
+.pts-hero .back{color:#fff;margin-left:-8px}
+.pts-hero .lbl{opacity:.92;font-size:14px;margin-top:4px}
+.pts-hero .big{font-size:46px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.pts-hero .rate{margin-top:4px;font-size:13px;opacity:.92}
+.pts-actions{margin:-30px 16px 0;position:relative;background:#fff;border-radius:18px;padding:16px;box-shadow:0 10px 28px rgba(20,40,90,.1)}
+.pts-actions .rules{margin:12px 2px 0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{padding:9px 14px;border-radius:18px;background:var(--blue-l);color:var(--blue);font-size:14px;font-weight:600}
+.page-pts .tr-body{margin-top:-30px;position:relative}
+.bio-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 0;padding:11px 22px;border-radius:24px;
+  background:rgba(255,255,255,.18);color:#fff;font-size:15px;font-weight:600}
+.tr-pin .bio-btn{background:var(--blue-l);color:var(--blue)}
+.bio-btn svg{width:22px;height:22px}
+.bio-big{display:grid;place-items:center;width:92px;height:92px;margin:26px auto 0;border-radius:28px;background:var(--blue-l);color:var(--blue)}
+.bio-big svg{width:52px;height:52px}
+.ok-hero[data-kind="points"]{background:linear-gradient(160deg,#F5A524,#E5780B)}
+
 /* ───── 其他 ───── */
 .toast{position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,20px);max-width:86%;padding:11px 18px;border-radius:22px;
   background:rgba(20,24,34,.92);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;text-align:center}
@@ -381,6 +408,8 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
       </button>
     </div>
 
+    <button class="pts-card" id="pts-card" type="button"><span class="pts-ic">A</span><span class="pts-t">A Point 積分</span><span class="pts-n num" id="pts-n">0</span><span class="chev">›</span></button>
+
     <div class="grid">
       <button id="g-topup" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h15a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7z"/><path d="M3 7l12-3v3"/><path d="M12 11v6M9 14h6"/></svg></span>入錢</button>
       <button id="g-transfer" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg></span>轉賬</button>
@@ -411,6 +440,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
         <h2>輸入支付密碼</h2>
         <p>驗證後顯示付款碼</p>
       </div>
+      <button class="bio-btn" id="pay-bio" type="button" hidden><span class="bio-ico"></span><span class="bio-name">使用 Face ID</span></button>
       <div class="pad dark" id="pay-pad"></div>
       <p class="err light" id="pay-err"></p>
     </div>
@@ -486,6 +516,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
         <h2>輸入支付密碼</h2>
         <p id="tr-summary" class="num"></p>
       </div>
+      <button class="bio-btn" id="tr-bio" type="button" hidden><span class="bio-ico"></span><span class="bio-name">使用 Face ID</span></button>
       <div class="pad" id="tr-pad"></div>
       <p class="err" id="tr-err3"></p>
     </div>
@@ -503,6 +534,61 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
     <div class="pg-pad-b"></div>
   </section>
 
+  <!-- ═════ App 鎖(Face ID 解鎖) ═════ -->
+  <section id="lock" class="screen">
+    <div class="pin-wrap">
+      <div class="avatar" id="lk-av">E</div>
+      <h2>歡迎回來</h2>
+      <p class="sub" id="lk-sub">使用 Face ID 解鎖 E Pay</p>
+      <button class="bio-big" id="lk-bio" type="button" aria-label="生物辨識解鎖"><span class="bio-ico"></span></button>
+      <p class="err" id="lk-err"></p>
+      <div class="pad" id="lk-pad" hidden></div>
+      <button class="link" id="lk-pin" type="button">改用支付密碼</button>
+      <button class="link" id="lk-logout" type="button">登出</button>
+    </div>
+  </section>
+
+  <!-- ═════ A Point 積分頁(整頁) ═════ -->
+  <section id="pg-points" class="screen page-pts">
+    <div class="pts-hero">
+      <div class="topbar"><button class="back" id="pts-back" type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span>A Point 積分</span><span class="ph"></span></div>
+      <div class="lbl">我的積分</div>
+      <div class="big" id="pts-big">0</div>
+      <div class="rate">100 積分 = HK$1</div>
+    </div>
+    <div id="pts-s1">
+      <div class="pts-actions">
+        <button class="btn" id="pts-redeem" type="button">兌換成餘額</button>
+        <ul class="rules">
+          <li>在店內以 E Pay 付款,每 HK$1 可獲得 1 積分(不足 HK$1 不計)</li>
+          <li>100 積分可兌換 HK$1,直接存入 E Pay 餘額</li>
+          <li>入錢及轉賬不獲積分</li>
+        </ul>
+      </div>
+      <div class="list-head">積分紀錄</div>
+      <div class="list" id="pts-list"></div>
+    </div>
+    <div id="pts-s2" class="tr-body" hidden>
+      <div class="rcpt" style="margin-top:0;display:block">
+        <label for="pts-amt" style="margin-top:0">兌換積分(須為 100 的倍數)</label>
+        <div class="amt-box" style="padding:10px 0"><input id="pts-amt" inputmode="numeric" placeholder="100" autocomplete="off"><span style="font-size:16px;font-weight:500;color:var(--mute)">積分</span></div>
+        <div class="chips" id="pts-chips"></div>
+        <div class="avail num" id="pts-val" style="margin-top:12px"></div>
+      </div>
+      <p class="err" id="pts-err2"></p>
+      <button class="btn" id="pts-next" type="button">下一步</button>
+    </div>
+    <div id="pts-s3" class="tr-body tr-pin" hidden>
+      <div class="rcpt" style="display:block;text-align:center;margin-top:0">
+        <div class="lock-head" style="padding-top:6px"><h2>輸入支付密碼</h2><p id="pts-summary" class="num"></p></div>
+        <button class="bio-btn" id="pts-bio" type="button" hidden><span class="bio-ico"></span><span class="bio-name">使用 Face ID</span></button>
+        <div class="pad" id="pts-pad"></div>
+        <p class="err" id="pts-err3"></p>
+      </div>
+    </div>
+    <div class="pg-pad-b"></div>
+  </section>
+
   <!-- ═════ 我的(彈出層) ═════ -->
   <div class="sheet" id="sheet-me" aria-hidden="true">
     <div class="scrim" data-close></div>
@@ -512,6 +598,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
       <div class="me-row" style="margin-top:12px"><b>名字</b><span><span id="me-name"></span>　<button id="me-name-edit" type="button">修改</button></span></div>
       <div class="me-row"><b>電話號碼</b><span class="num" id="me-phone"></span></div>
       <div class="me-row"><b>支付密碼</b><button id="me-pin" type="button">修改</button></div>
+      <div class="me-row" id="me-bio-row" hidden><b id="me-bio-name">Face ID 解鎖</b><button id="me-bio" type="button">啟用</button></div>
       <div style="height:18px"></div>
       <button class="btn ghost" id="me-logout" type="button">登出</button>
       <button class="link" data-close type="button" style="display:block;margin:6px auto 0">關閉</button>
@@ -525,6 +612,17 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
       <h3 id="pc-title">請輸入目前的支付密碼</h3>
       <div class="pad" id="pc-pad" style="margin-top:22px"></div>
       <p class="err" id="pc-err"></p>
+      <button class="link" data-close type="button" style="display:block;margin:0 auto">取消</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-askpin" aria-hidden="true">
+    <div class="scrim" data-close></div>
+    <div class="panel">
+      <div class="grab"></div>
+      <h3 id="ap-title">輸入支付密碼</h3>
+      <div class="pad" id="ap-pad" style="margin-top:22px"></div>
+      <p class="err" id="ap-err"></p>
       <button class="link" data-close type="button" style="display:block;margin:0 auto">取消</button>
     </div>
   </div>
@@ -571,7 +669,7 @@ const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID().rep
 const firstChar = s => Array.from(String(s || '').trim())[0] || '?';
 const cleanName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
 const nameOk = s => { const n = Array.from(s).length; return n >= 1 && n <= 12; };
-const state = { token: ls.get('epay.token'), phone: ls.get('epay.phone'), name: '', balance: 0, hide: ls.get('epay.hide') === '1', needPin: false };
+const state = { token: ls.get('epay.token'), phone: ls.get('epay.phone'), name: '', balance: 0, points: 0, hide: ls.get('epay.hide') === '1', needPin: false };
 
 let toastT;
 function toast(msg) {
@@ -654,7 +752,7 @@ const demo = {
         const t = this.rnd(12); this.pt[d.token] = { t, exp: Date.now() + 300000 };
         return { ok: true, payToken: t, ttl: 300 };
       }
-      case 'me': { const u = this.user(d.token); return { ok: true, phone: d.token, name: u.name || '', needName: !u.name, balance: u.balance, needPin: !u.pin, tx: u.tx.slice(0, 30) }; }
+      case 'me': { const u = this.user(d.token); return { ok: true, phone: d.token, name: u.name || '', needName: !u.name, balance: u.balance, needPin: !u.pin, points: u.points || 0, bio: false, tx: u.tx.slice(0, 30) }; }
       case 'code.topup': { const u = this.user(d.token); if (!u.pin) this.fail('NEED_PIN', '請先設定支付密碼'); return { ok: true, ...this.gen('topup', d.token) }; }
       case 'code.pay': {
         this.user(d.token);
@@ -663,6 +761,17 @@ const demo = {
         return { ok: true, ...this.gen('pay', d.token) };
       }
       case 'code.status': { const r = this.results[d.code]; return { ok: true, used: !!r && r.phone === d.token, result: r }; }
+      case 'points.history': { const u = this.user(d.token); return { ok: true, points: u.points || 0, list: (u.plog || []).slice(0, 30) }; }
+      case 'points.redeem': {
+        const u = this.user(d.token);
+        if (u.pin !== d.pin) this.fail('PIN_WRONG', '支付密碼不正確');
+        if (!(d.points >= 100 && d.points % 100 === 0) || (u.points || 0) < d.points) this.fail('NO_POINTS', '積分不足');
+        u.points -= d.points; u.balance += d.points;
+        u.tx.unshift({ time: this.now(), type: 'points_redeem', amount: d.points, balance: u.balance, ref: d.ref, note: '積分兌換', remark: '' });
+        (u.plog = u.plog || []).unshift({ time: this.now(), type: 'redeem', points: -d.points, balance: u.points, note: '' });
+        this.save();
+        return { ok: true, points: d.points, amount: d.points, balance: u.balance, pointsTotal: u.points, time: this.now() };
+      }
       case 'transfer.lookup': {
         this.user(d.token);
         if (d.phone === d.token) this.fail('SELF', '不能轉賬給自己');
@@ -691,9 +800,14 @@ const demo = {
     const k = Object.keys(this.codes).find(k => this.codes[k].phone === phone && this.codes[k].type === type && this.codes[k].exp > Date.now());
     if (!k) return toast(type === 'pay' ? '請先打開「付款」條碼' : '請先打開「入錢」條碼');
     const u = this.db.u[phone];
-    if (type === 'pay') { if (u.balance < amt) return toast('餘額不足'); u.balance -= amt; } else u.balance += amt;
+    let pts = 0;
+    if (type === 'pay') {
+      if (u.balance < amt) return toast('餘額不足');
+      u.balance -= amt; pts = Math.floor(amt / 100); u.points = (u.points || 0) + pts;
+      (u.plog = u.plog || []).unshift({ time: this.now(), type: 'earn', points: pts, balance: u.points, note: '示範收銀機' });
+    } else u.balance += amt;
     u.tx.unshift({ time: this.now(), type, amount: type === 'pay' ? -amt : amt, balance: u.balance, ref: '', note: '', remark: '' });
-    this.results[k] = { kind: type, phone, amount: amt, balance: u.balance, time: this.now(), shop: '示範收銀機' };
+    this.results[k] = { kind: type, phone, amount: amt, balance: u.balance, time: this.now(), shop: '示範收銀機', points: pts, pointsTotal: u.points || 0 };
     delete this.codes[k]; this.save();
   },
 };
@@ -794,7 +908,7 @@ function route(r) {
   else enterHome();
 }
 function logout() {
-  state.token = ''; state.name = ''; ls.del('epay.token');
+  Bio.clear(); state.token = ''; state.name = ''; state.points = 0; ls.del('epay.token');
   stopAuto(); ['sheet-me', 'sheet-pinchg'].forEach(closeSheet);
   Topup.stop(); Pay.stop(); pushed = false; activePad = null;
   setAuthMode('login'); show('auth');
@@ -870,6 +984,7 @@ function txView(t) {
     case 'pay': return { icon: '－', inn: false, title: '店內付款' };
     case 'transfer_out': return { icon: '→', inn: false, title: `轉賬給 ${note}` };
     case 'transfer_in': return { icon: '←', inn: true, title: `${note} 轉賬給你` };
+    case 'points_redeem': return { icon: '★', inn: true, title: '積分兌換' };
     default: return { icon: t.amount > 0 ? '＋' : '－', inn: t.amount > 0, title: esc(t.type) };
   }
 }
@@ -887,7 +1002,9 @@ function renderTx(list) {
 function applyMe(r) {
   state.balance = r.balance; state.name = r.name || state.name; state.phone = r.phone || state.phone;
   $('#me-phone').textContent = '+852 ' + r.phone; $('#me-name').textContent = state.name;
-  renderWho(); renderBalance(); renderTx(r.tx || []);
+  state.points = r.points || 0;
+  if (!r.bio && bioStore()) Bio.clear();              // 伺服器已撤銷(例如改了支付密碼)
+  renderWho(); renderBalance(); renderPts(); updateBioRow(); renderTx(r.tx || []);
 }
 async function refresh() {
   try {
@@ -967,11 +1084,23 @@ const Pay = {
     this.stop(); this.on = true; this.done = false;
     openPage('pg-pay');
     this.lock();
+    if (Bio.ready()) this.tryBio();             // 點擊「付款」的同一次操作內直接喚起 Face ID
   },
   lock(msg) {
     clearInterval(this.poll); clearInterval(this.tm); this.code = null; this.token = null;
     $('#pay-lock').hidden = false; $('#pay-code').hidden = true; $('#pay-err').textContent = msg || '';
     payPad.reset(); activePad = payPad;
+    $('#pay-bio').hidden = !Bio.ready();
+  },
+  async tryBio() {
+    try {
+      const key = await Bio.verify();
+      if (!this.on) return;
+      await this.unlocked(await api('pin.unlock', { bio: key }));
+    } catch (e) {
+      if (e.code === 'BIO_INVALID') { Bio.clear(); updateBioRow(); $('#pay-bio').hidden = true; $('#pay-err').textContent = e.message; }
+      /* 取消:留在支付密碼畫面 */
+    }
   },
   async unlocked(r) {
     this.token = r.payToken; this.tokenExp = Date.now() + r.ttl * 1000; activePad = null;
@@ -1010,9 +1139,9 @@ const Pay = {
       const r = await api('code.status', { code: this.code });
       if (r.used && !this.done) {                       // 被掃描:舊碼已作廢,進入「付款成功」整頁
         this.done = true; const res = r.result; this.stop();
-        state.balance = res.balance;
+        state.balance = res.balance; if (res.pointsTotal != null) { state.points = res.pointsTotal; renderPts(); }
         showSuccess({ kind: 'pay', title: '付款成功', amount: '-' + money(res.amount),
-          rows: [['收款方', res.shop || '店內收銀機'], ['時間', res.time], ['目前餘額', money(res.balance)]] });
+          rows: [['收款方', res.shop || '店內收銀機'], ['獲得積分', res.points > 0 ? '+' + res.points + ' A Point' : ''], ['時間', res.time], ['目前餘額', money(res.balance)]] });
       }
     } catch (e) { /* 暫時失敗,下次再查 */ }
   },
@@ -1075,20 +1204,29 @@ const Tr = {
     $('#tr-summary').textContent = `轉賬 ${money(cents)} 給 ${this.name}(${$('#tr-who').textContent.replace('+852 ', '')})`;
     document.activeElement && document.activeElement.blur();
     this.stage(3);
+    const bioOk = Bio.ready() && cents <= 100000;     // Face ID 單次轉賬上限 HK$1,000
+    $('#tr-bio').hidden = !bioOk;
+    if (bioOk) this.tryBio();
   },
 };
-trPad.onDone = async pin => {
+Tr.send = async function (auth) {
   try {
-    const r = await api('transfer.send', { to: Tr.to, amount: Tr.amt, remark: Tr.remark, ref: Tr.ref, pin: await kdfPin(pin, state.phone) });
+    const r = await api('transfer.send', { to: Tr.to, amount: Tr.amt, remark: Tr.remark, ref: Tr.ref, ...auth });
     state.balance = r.balance;
     showSuccess({ kind: 'transfer', title: '轉賬成功', amount: '-' + money(r.amount),
       rows: [['收款人', `${r.toName}(${r.toPhoneMasked})`], ['留言', r.remark], ['時間', r.time], ['轉賬後餘額', money(r.balance)]] });
   } catch (e) {
     $('#tr-err3').textContent = e.message; trPad.shake(); trPad.reset();
     if (e.code === 'AUTH') logout();
+    else if (e.code === 'BIO_INVALID') { Bio.clear(); updateBioRow(); $('#tr-bio').hidden = true; }
+    else if (e.code === 'BIO_LIMIT') $('#tr-bio').hidden = true;
     else if (['NO_FUNDS', 'AMOUNT', 'LIMIT', 'NO_USER'].includes(e.code)) { $('#tr-err2').textContent = e.message; Tr.stage(2); }
   }
 };
+Tr.tryBio = async function () {
+  try { const key = await Bio.verify(); await Tr.send({ bio: key }); } catch (e) { /* 取消:留在支付密碼畫面 */ }
+};
+trPad.onDone = async pin => Tr.send({ pin: await kdfPin(pin, state.phone) });
 $('#tr-amt').addEventListener('input', e => {                 // 只允許數字及最多兩位小數
   let v = e.target.value.replace(/[^\d.]/g, '');
   const p = v.split('.'); if (p.length > 2) v = p[0] + '.' + p.slice(1).join('');
@@ -1119,6 +1257,157 @@ pcPad.onDone = async pin => {
     if (e.code === 'PIN_WRONG' || e.code === 'LOCKED') { PinChg.step = 0; $('#pc-title').textContent = '請輸入目前的支付密碼'; }
   }
 };
+
+/* ═══════════════ 生物辨識(Face ID / Touch ID) ═══════════════
+   以瀏覽器 WebAuthn 的「平台驗證器」在手機本機驗證 Face ID(需 https 網址)。
+   啟用時伺服器會發一把隨機金鑰給此裝置;之後以 Face ID 代替輸入支付密碼。伺服器不會驗證 Face ID 本身。 */
+const FACE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1.5M15 9.5v1.5M12 9.5v3.5h-1M9 15.5c1.8 1.4 4.2 1.4 6 0"/></svg>';
+const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const bioStore = () => { try { return JSON.parse(ls.get('epay.bio.' + state.phone) || 'null'); } catch (e) { return null; } };
+const Bio = {
+  avail: false,
+  apple: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  get name() { return this.apple ? 'Face ID' : '生物辨識'; },
+  async detect() {
+    this.avail = false;
+    if (DEMO) return;
+    try { this.avail = window.isSecureContext && !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) {}
+  },
+  ready() { return this.avail && !!state.phone && !!bioStore(); },
+  clear() { ls.del('epay.bio.' + state.phone); },
+  async create() {
+    const cred = await navigator.credentials.create({ publicKey: {
+      rp: { name: 'E Pay' }, challenge: crypto.getRandomValues(new Uint8Array(32)),
+      user: { id: new TextEncoder().encode('epay:' + state.phone), name: state.phone, displayName: state.name || state.phone },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none' } });
+    return b64e(cred.rawId);
+  },
+  async verify() {
+    const st = bioStore();
+    if (!st) throw mkErr('NOBIO', '尚未啟用');
+    await navigator.credentials.get({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)), timeout: 60000, userVerification: 'required',
+      allowCredentials: [{ type: 'public-key', id: b64d(st.cred), transports: ['internal'] }] } });
+    return st.key;
+  },
+  async enable() {
+    const cred = await this.create();                      // 1. 本機驗證 Face ID 並建立憑證
+    closeSheet('sheet-me');
+    const h = await askPin('輸入支付密碼以啟用 ' + this.name);   // 2. 再以支付密碼確認
+    if (!h) return;
+    const r = await api('bio.enable', { pin: h });
+    ls.set('epay.bio.' + state.phone, JSON.stringify({ cred, key: r.key }));
+    updateBioRow(); toast(this.name + ' 已啟用');
+  },
+};
+function updateBioRow() {
+  $('#me-bio-row').hidden = !Bio.avail;
+  $('#me-bio-name').textContent = Bio.name + ' 解鎖';
+  $('#me-bio').textContent = bioStore() ? '關閉' : '啟用';
+  document.querySelectorAll('.bio-name').forEach(el => { el.textContent = '使用 ' + Bio.name; });
+}
+
+// 通用:彈出輸入支付密碼,回傳雜湊(取消回傳 null)
+const apPad = makePad($('#ap-pad'));
+let askResolve = null;
+function askPin(title) {
+  return new Promise(res => { askResolve = res; $('#ap-title').textContent = title; $('#ap-err').textContent = ''; apPad.reset(); openSheet('sheet-askpin'); activePad = apPad; });
+}
+function askClose(h) {
+  closeSheet('sheet-askpin'); if (activePad === apPad) activePad = null;
+  const r = askResolve; askResolve = null; if (r) r(h);
+}
+apPad.onDone = async pin => { askClose(await kdfPin(pin, state.phone)); };
+
+/* ═══════════════ App 鎖 ═══════════════ */
+const lkPad = makePad($('#lk-pad'));
+const Lock = {
+  next: null,
+  open(next) {
+    this.next = next; Pay.stop(); Topup.stop();
+    show('lock'); activePad = null;
+    $('#lk-av').textContent = firstChar(state.name || 'E'); $('#lk-sub').textContent = '使用 ' + Bio.name + ' 解鎖 E Pay';
+    $('#lk-err').textContent = ''; $('#lk-pad').hidden = true; $('#lk-bio').hidden = false;
+    this.tryBio(true);
+  },
+  async tryBio(silent) {
+    try { await Bio.verify(); this.unlock(); }
+    catch (e) { if (!silent) $('#lk-err').textContent = '未能驗證,請再試,或改用支付密碼'; }
+  },
+  unlock() { const n = this.next; this.next = null; activePad = null; if (n) n(); },
+};
+lkPad.onDone = async pin => {
+  try { await api('pin.unlock', { pin: await kdfPin(pin, state.phone) }); Lock.unlock(); }
+  catch (e) { $('#lk-err').textContent = e.message; lkPad.shake(); lkPad.reset(); if (e.code === 'AUTH') logout(); }
+};
+
+/* ═══════════════ A Point 積分 ═══════════════ */
+const fmtInt = n => Number(n || 0).toLocaleString('en-HK');
+function renderPts() { $('#pts-n').textContent = fmtInt(state.points); $('#pts-big').textContent = fmtInt(state.points); }
+const ptsPad = makePad($('#pts-pad'));
+const Pts = {
+  n: 1, ref: null, amt: 0,
+  async open() { this.ref = uid(); this.stage(1); openPage('pg-points'); renderPts(); await this.load(); },
+  async load() {
+    try {
+      const r = await api('points.history');
+      state.points = r.points; renderPts();
+      $('#pts-list').innerHTML = (r.list || []).length ? r.list.map(t => {
+        const earn = t.points > 0;
+        return `<div class="tx"><div class="dot ${earn ? 'in' : 'out'}">${earn ? '★' : '⇄'}</div>
+          <div class="mid"><div class="t">${earn ? '店內消費獲得積分' : '兌換成 E Pay 餘額'}</div><div class="s num">${esc(String(t.time).slice(5, 16))}${t.note && earn ? ' · ' + esc(t.note) : ''}</div></div>
+          <div class="a num ${earn ? 'in' : ''}">${earn ? '+' : '-'}${fmtInt(Math.abs(t.points))}</div></div>`;
+      }).join('') : '<div class="empty">暫時沒有積分紀錄<br>在店內以 E Pay 付款即可獲得積分</div>';
+    } catch (e) { toast(e.message); if (e.code === 'AUTH') logout(); }
+  },
+  stage(n) {
+    this.n = n;
+    [1, 2, 3].forEach(i => { $('#pts-s' + i).hidden = i !== n; });
+    activePad = n === 3 ? ptsPad : null;
+    if (n === 3) { ptsPad.reset(); $('#pts-err3').textContent = ''; }
+  },
+  back() { if (this.n === 1) closePage(); else this.stage(this.n - 1); },
+  start() {
+    if (state.points < 100) return toast('積分不足 100,暫時未能兌換');
+    const max = Math.floor(state.points / 100) * 100;
+    $('#pts-chips').innerHTML = [100, 500, 1000].filter(v => v < max).concat([max]).map(v => `<button type="button" data-v="${v}">${v === max ? '全部 ' : ''}${fmtInt(v)}</button>`).join('');
+    $('#pts-amt').value = ''; $('#pts-err2').textContent = ''; $('#pts-val').textContent = '可兌換最多 ' + fmtInt(max) + ' 積分(' + money(max) + ')';
+    this.stage(2);
+  },
+  next() {
+    const err = m => { $('#pts-err2').textContent = m; };
+    const v = $('#pts-amt').value.trim();
+    if (!/^\d+$/.test(v)) return err('請輸入兌換積分');
+    const n = parseInt(v, 10);
+    if (n < 100 || n % 100 !== 0) return err('兌換積分須為 100 的倍數');
+    if (n > state.points) return err('積分不足');
+    err(''); this.amt = n;
+    $('#pts-summary').textContent = `兌換 ${fmtInt(n)} 積分 → ${money(n)}`;
+    document.activeElement && document.activeElement.blur();
+    this.stage(3);
+    $('#pts-bio').hidden = !Bio.ready();
+    if (Bio.ready()) this.tryBio();
+  },
+  async send(auth) {
+    try {
+      const r = await api('points.redeem', { points: this.amt, ref: this.ref, ...auth });
+      state.balance = r.balance; state.points = r.pointsTotal; renderPts();
+      showSuccess({ kind: 'points', title: '兌換成功', amount: '+' + money(r.amount),
+        rows: [['兌換積分', '-' + fmtInt(r.points)], ['剩餘積分', fmtInt(r.pointsTotal)], ['時間', r.time], ['目前餘額', money(r.balance)]] });
+    } catch (e) {
+      $('#pts-err3').textContent = e.message; ptsPad.shake(); ptsPad.reset();
+      if (e.code === 'AUTH') logout();
+      else if (e.code === 'BIO_INVALID') { Bio.clear(); updateBioRow(); $('#pts-bio').hidden = true; }
+      else if (['NO_POINTS', 'POINTS', 'LIMIT'].includes(e.code)) { $('#pts-err2').textContent = e.message; this.stage(2); }
+    }
+  },
+  async tryBio() { try { const key = await Bio.verify(); await this.send({ bio: key }); } catch (e) { /* 取消 */ } },
+};
+ptsPad.onDone = async pin => Pts.send({ pin: await kdfPin(pin, state.phone) });
+$('#pts-amt').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 7); });
 
 /* ═══════════════ 綁定事件 ═══════════════ */
 function bind() {
@@ -1154,11 +1443,41 @@ function bind() {
   $('#tr-confirm').onclick = () => Tr.confirm();
   $('#ok-done').onclick = () => closePage();
 
+  // 積分
+  $('#pts-card').onclick = () => Pts.open();
+  $('#pts-back').onclick = () => Pts.back();
+  $('#pts-redeem').onclick = () => Pts.start();
+  $('#pts-next').onclick = () => Pts.next();
+  $('#pts-amt').addEventListener('keydown', e => { if (e.key === 'Enter') Pts.next(); });
+  $('#pts-chips').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) $('#pts-amt').value = b.dataset.v; });
+  $('#pts-bio').onclick = () => Pts.tryBio();
+
+  // 生物辨識
+  document.querySelectorAll('.bio-ico').forEach(el => { el.innerHTML = FACE_SVG; });
+  $('#pay-bio').onclick = () => Pay.tryBio();
+  $('#tr-bio').onclick = () => Tr.tryBio();
+  $('#lk-bio').onclick = () => Lock.tryBio(false);
+  $('#lk-pin').onclick = () => { $('#lk-pad').hidden = false; lkPad.reset(); activePad = lkPad; $('#lk-err').textContent = ''; };
+  $('#lk-logout').onclick = logout;
+  $('#me-bio').onclick = async () => {
+    try {
+      if (bioStore()) { await api('bio.disable'); Bio.clear(); updateBioRow(); toast(Bio.name + ' 已關閉'); }
+      else await Bio.enable();
+    } catch (e) { toast(e.name === 'NotAllowedError' ? '已取消' : e.message); if (e.code === 'AUTH') logout(); }
+  };
+  let hiddenAt = 0;                                     // 離開 App 超過 1 分鐘,回來要先解鎖
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (state.token && Bio.ready() && hiddenAt && Date.now() - hiddenAt > 60000 && !['auth', 'lock', 'pin', 'name'].includes(current)) {
+      Lock.open(() => { pushed = false; goHome(); });
+    }
+  });
+
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-close]');
     if (!c) return;
     const id = c.closest('.sheet').id;
-    if (id === 'sheet-pinchg') PinChg.close(); else closeSheet(id);
+    if (id === 'sheet-pinchg') PinChg.close(); else if (id === 'sheet-askpin') askClose(null); else closeSheet(id);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.token && current === 'home') refresh(); });
 
@@ -1171,9 +1490,7 @@ function bind() {
 }
 
 /* ═══════════════ 啟動 ═══════════════ */
-async function boot() {
-  bind(); setAuthMode('login'); renderBalance();
-  if (!state.token) { show('auth'); return; }
+async function bootContinue() {
   try {
     const r = await api('me');
     state.needPin = !!r.needPin;
@@ -1183,6 +1500,12 @@ async function boot() {
   } catch (e) {
     if (e.code === 'AUTH') { state.token = ''; ls.del('epay.token'); show('auth'); } else { toast(e.message); show('auth'); }
   }
+}
+async function boot() {
+  bind(); setAuthMode('login'); renderBalance(); renderPts();
+  await Bio.detect(); updateBioRow();
+  if (!state.token) { show('auth'); return; }
+  if (Bio.ready()) Lock.open(bootContinue); else bootContinue();
 }
 window.addEventListener('load', boot);
 </script>
