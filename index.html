@@ -552,17 +552,21 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
       <h2>身份驗證</h2>
       <p class="sub">使用 E Pay 前,須先用「政府一戶通」驗證身份。只需驗證一次。</p>
       <ol class="idv-steps">
-        <li>打開「政府一戶通」App,顯示你的二維碼</li>
-        <li>按下面「掃描二維碼」,對準它(二維碼每 30 秒更換一次)</li>
-        <li>只有一部手機?先在「政府一戶通」截圖,再按「選擇截圖」</li>
+        <li>按下「前往政府一戶通驗證」,會直接開啟「政府一戶通」App</li>
+        <li>在「政府一戶通」確認允許 E Pay 驗證你的身份</li>
+        <li>驗證完成後會自動返回 E Pay</li>
       </ol>
-      <button class="btn" id="idv-scan" type="button">掃描二維碼</button>
-      <button class="btn ghost" id="idv-file" type="button" style="margin-top:10px">選擇截圖 / 相片</button>
-      <input id="idv-filein" type="file" accept="image/*" hidden>
-      <button class="link" id="idv-manual-toggle" type="button">改為貼上二維碼內容</button>
-      <div id="idv-manual" hidden>
-        <div class="field" style="margin-top:8px"><input id="idv-text" placeholder="GOVID|…" autocomplete="off"></div>
-        <button class="btn" id="idv-submit" type="button" style="margin-top:12px">驗證</button>
+      <button class="btn" id="idv-go" type="button">前往政府一戶通驗證</button>
+      <button class="link" id="idv-other-toggle" type="button">無法跳轉?改用掃描 / 截圖 / 貼上</button>
+      <div id="idv-other" hidden>
+        <button class="btn ghost" id="idv-scan" type="button" style="margin-top:8px">掃描二維碼</button>
+        <button class="btn ghost" id="idv-file" type="button" style="margin-top:10px">選擇截圖 / 相片</button>
+        <input id="idv-filein" type="file" accept="image/*" hidden>
+        <button class="link" id="idv-manual-toggle" type="button">改為貼上二維碼內容</button>
+        <div id="idv-manual" hidden>
+          <div class="field" style="margin-top:8px"><input id="idv-text" placeholder="GOVID|…" autocomplete="off"></div>
+          <button class="btn" id="idv-submit" type="button" style="margin-top:12px">驗證</button>
+        </div>
       </div>
       <p class="err" id="idv-err"></p>
       <p class="note" id="idv-busy" hidden>驗證中,請稍候…</p>
@@ -906,6 +910,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
 /* ═══════════════ 設定 ═══════════════ */
 const CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbzHpOJ6AQcnYM9WlU3KJc5RBzwn2_EGaPrTPFJ8w7_a-vfxgebUMPn9KBpud3NoMHOi/exec",   // 留空 = 示範模式
+  GOVID_URL: "https://6sdsdy4mp2-cyber.github.io/HKU/",        // 「政府一戶通」App 的網址(例如 https://xxx.github.io/govid/)。按「前往政府一戶通驗證」時會跳到這裡
   COVER_IMAGE: "",      // 想換封面?填入圖片網址或 data URI,留空則使用內建香港夜景插畫
   CURRENCY: "HK$",
   // 公告備援:連不上伺服器時使用(正常情況以 Code.gs 的 CFG.NOTICE 為準)
@@ -1343,7 +1348,7 @@ function route(r) {
   state.needPin = !!r.needPin; state.needId = !!r.needId;
   if (r.needName) openNamePage(false);
   else if (r.needPin) goPinSetup();
-  else if (r.needId) IdV.open();
+  else if (r.needId) { IdV.open(); IdV.resume(); }
   else enterHome();
 }
 function logout() {
@@ -1926,8 +1931,14 @@ function parseQR(text) {
   let note = ''; try { note = n ? decodeURIComponent(n[1]).slice(0, 20) : ''; } catch (e) {}
   return { to: m[1], a: a ? parseInt(a[1], 10) : 0, n: note };
 }
-let pendingQR = null;
+let pendingQR = null, pendingIdv = null;
 function parseHash() {
+  const hp = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  if (hp.has('idv') || hp.has('idv_err')) {            // 從「政府一戶通」返回
+    pendingIdv = { payload: hp.get('idv') || '', err: hp.get('idv_err') || '', st: hp.get('st') || '' };
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    return;
+  }
   const q = parseQR(location.hash || '');
   if (!q) return;
   pendingQR = q;
@@ -2066,6 +2077,24 @@ async function decodeImageFile(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 const IdV = {
+  go() {
+    const e = $('#idv-err');
+    if (!CONFIG.GOVID_URL) { e.textContent = '尚未設定「政府一戶通」網址(CONFIG.GOVID_URL)'; return; }
+    const a = new Uint8Array(16); crypto.getRandomValues(a);
+    const st = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+    ls.set('epay.idv.st', st + '.' + Date.now());          // 防偽造返回:只接受本機剛發出的請求
+    const q = new URLSearchParams({ req: 'verify', app: 'epay', st, cb: qrBase() }).toString();
+    location.href = CONFIG.GOVID_URL.split('#')[0] + '#' + q;
+  },
+  async resume() {                                         // 處理從「政府一戶通」返回的結果
+    const p = pendingIdv; pendingIdv = null;
+    if (!p) return;
+    const [st, t] = ls.get('epay.idv.st').split('.'); ls.del('epay.idv.st');
+    const e = $('#idv-err');
+    if (p.err) { e.textContent = p.err === 'denied' ? '你已在「政府一戶通」拒絕驗證' : '「政府一戶通」未能完成驗證:' + p.err; return; }
+    if (!st || st !== p.st || Date.now() - Number(t) > 10 * 60 * 1000) { e.textContent = '驗證已逾時或無效,請重新按「前往政府一戶通驗證」'; return; }
+    await this.submit(p.payload);
+  },
   open() {
     activePad = null; show('idv');
     $('#idv-err').textContent = ''; $('#idv-busy').hidden = true; $('#idv-manual').hidden = true;
@@ -2094,6 +2123,8 @@ const IdV = {
 };
 function renderIdRow(r) { $('#me-id').textContent = r.needId ? '未驗證' : '已驗證 ✓'; $('#me-id-sub').textContent = r.needId ? '政府一戶通' : [r.idName, r.idType].filter(Boolean).join(' · '); }
 function bindIdv() {
+  $('#idv-go').onclick = () => IdV.go();
+  $('#idv-other-toggle').onclick = () => { $('#idv-other').hidden = !$('#idv-other').hidden; };
   $('#idv-scan').onclick = () => Scan.open('id');
   $('#idv-file').onclick = () => $('#idv-filein').click();
   $('#idv-filein').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) IdV.fromFile(f); };
