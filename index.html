@@ -466,6 +466,14 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
 .bill-steps{padding-left:16px;margin-bottom:0}
 #pg-bill .btn[disabled]{background:#C9D0DA;color:#fff;opacity:1;margin:20px 16px 0;width:calc(100% - 32px)}
 
+/* ═════════ 身份驗證(政府一戶通) ═════════ */
+.idv-ic{width:76px;height:76px;margin:0 auto 16px;border-radius:24px;background:linear-gradient(135deg,var(--hd2),var(--blue));color:#fff;display:grid;place-items:center}
+.idv-ic svg{width:42px;height:42px}
+.idv-steps{margin:20px 0 6px;padding:0;text-align:left;counter-reset:v}
+.idv-steps li{list-style:none;counter-increment:v;display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.idv-steps li:before{content:counter(v);width:24px;height:24px;border-radius:50%;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none;margin-top:1px}
+#idv .link{display:block;margin:6px auto 0}
+
 /* ───── 其他 ───── */
 .toast{position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translate(-50%,20px);max-width:86%;padding:11px 18px;border-radius:22px;
   background:rgba(20,24,34,.92);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;text-align:center}
@@ -534,6 +542,32 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
       <div class="pad" id="pin-pad"></div>
       <p class="err" id="pin-err"></p>
       <button class="link" id="pin-logout" type="button">使用其他帳戶登入</button>
+    </div>
+  </section>
+
+  <!-- ═════ 身份驗證(政府一戶通) ═════ -->
+  <section id="idv" class="screen">
+    <div class="pin-wrap">
+      <div class="idv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg></div>
+      <h2>身份驗證</h2>
+      <p class="sub">使用 E Pay 前,須先用「政府一戶通」驗證身份。只需驗證一次。</p>
+      <ol class="idv-steps">
+        <li>打開「政府一戶通」App,顯示你的二維碼</li>
+        <li>按下面「掃描二維碼」,對準它(二維碼每 30 秒更換一次)</li>
+        <li>只有一部手機?先在「政府一戶通」截圖,再按「選擇截圖」</li>
+      </ol>
+      <button class="btn" id="idv-scan" type="button">掃描二維碼</button>
+      <button class="btn ghost" id="idv-file" type="button" style="margin-top:10px">選擇截圖 / 相片</button>
+      <input id="idv-filein" type="file" accept="image/*" hidden>
+      <button class="link" id="idv-manual-toggle" type="button">改為貼上二維碼內容</button>
+      <div id="idv-manual" hidden>
+        <div class="field" style="margin-top:8px"><input id="idv-text" placeholder="GOVID|…" autocomplete="off"></div>
+        <button class="btn" id="idv-submit" type="button" style="margin-top:12px">驗證</button>
+      </div>
+      <p class="err" id="idv-err"></p>
+      <p class="note" id="idv-busy" hidden>驗證中,請稍候…</p>
+      <p class="note">E Pay 只保存證件號碼的加密雜湊、遮蔽後的姓名和證件類型,不保存證件號碼本身。</p>
+      <button class="link" id="idv-logout" type="button">使用其他帳戶登入</button>
     </div>
   </section>
 
@@ -611,6 +645,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
     <div class="rows">
       <button class="r" id="me-name-edit" type="button"><span>修改名字</span><span class="v">›</span></button>
       <button class="r" id="me-pin" type="button"><span>修改支付密碼</span><span class="v">›</span></button>
+      <div class="r"><span>身份驗證<small class="sub" id="me-id-sub">政府一戶通</small></span><span class="v" id="me-id">—</span></div>
       <div class="r" id="me-nopin-row"><span>小額免密支付<small class="sub">單筆不大於 HK$200,付款時免輸入密碼</small></span><button class="tg" id="me-nopin" type="button">啟用</button></div>
       <div class="r" id="me-bio-row" hidden><span id="me-bio-name">Face ID 解鎖</span><button class="tg" id="me-bio" type="button">啟用</button></div>
       <button class="r" id="me-theme" type="button"><span>界面主題</span><span class="v" id="me-theme-v">香港 · 夜色 ›</span></button>
@@ -762,7 +797,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
     <canvas id="sc-canvas" hidden></canvas>
     <div class="topbar"><button class="back" data-back type="button" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span>掃一掃</span><span class="ph"></span></div>
     <div class="sc-frame"><i></i><i></i><i></i><i></i><b></b></div>
-    <p class="sc-tip">將二維碼放入框內,自動掃描</p>
+    <p class="sc-tip" id="sc-tip">將二維碼放入框內,自動掃描</p>
     <div class="sc-act"><button id="sc-mine" type="button">我的收款碼</button></div>
   </section>
 
@@ -902,7 +937,7 @@ const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID().rep
 const firstChar = s => Array.from(String(s || '').trim())[0] || '?';
 const cleanName = s => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim();
 const nameOk = s => { const n = Array.from(s).length; return n >= 1 && n <= 12; };
-const state = { token: ls.get('epay.token'), phone: ls.get('epay.phone'), name: '', balance: 0, points: 0, tx: [], nopin: false, hide: ls.get('epay.hide') === '1', needPin: false };
+const state = { token: ls.get('epay.token'), phone: ls.get('epay.phone'), name: '', balance: 0, points: 0, tx: [], nopin: false, needId: false, hide: ls.get('epay.hide') === '1', needPin: false };
 
 const THEMES = {
   hk: { name: '香港 · 夜色', sub: '維港兩岸的璀璨燈火', vars: { '--blue': '#1677FF', '--blue-d': '#0E5AD6', '--blue-dd': '#083a96', '--blue-l': '#E8F1FF', '--hd1': '#1677FF', '--hd2': '#2F86FF' }, svg: `<svg viewBox="0 0 480 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1117,11 +1152,11 @@ const demo = {
       case 'register':
         if (db.u[d.phone]) this.fail('EXISTS', '此電話號碼已註冊,請直接登入');
         db.u[d.phone] = { pw: d.pw, pin: '', name: d.name, balance: 0, tx: [] }; this.save();
-        return { ok: true, token: d.phone, needPin: true, needName: false, name: d.name, balance: 0 };
+        return { ok: true, token: d.phone, needPin: true, needName: false, needId: true, name: d.name, balance: 0 };
       case 'login': {
         const u = db.u[d.phone];
         if (!u || u.pw !== d.pw) this.fail('LOGIN', '電話號碼或密碼不正確');
-        return { ok: true, token: d.phone, needPin: !u.pin, needName: !u.name, name: u.name || '', balance: u.balance };
+        return { ok: true, token: d.phone, needPin: !u.pin, needName: !u.name, needId: !u.idv, name: u.name || '', balance: u.balance };
       }
       case 'name.set': { const u = this.user(d.token); u.name = d.name; this.save(); return { ok: true, name: d.name }; }
       case 'pin.set': { const u = this.user(d.token); if (u.pin) this.fail('PIN_EXISTS', '已設定支付密碼'); u.pin = d.pin; this.save(); return { ok: true }; }
@@ -1132,7 +1167,7 @@ const demo = {
         const t = this.rnd(12); this.pt[d.token] = { t, exp: Date.now() + 300000 };
         return { ok: true, payToken: t, ttl: 300 };
       }
-      case 'me': { const u = this.user(d.token); return { ok: true, phone: d.token, name: u.name || '', needName: !u.name, balance: u.balance, needPin: !u.pin, points: u.points || 0, bio: false, nopin: !!u.nopin, tx: u.tx.slice(0, 30) }; }
+      case 'me': { const u = this.user(d.token); return { ok: true, phone: d.token, name: u.name || '', needName: !u.name, balance: u.balance, needPin: !u.pin, points: u.points || 0, bio: false, nopin: !!u.nopin, needId: !u.idv, idName: u.idName || '', idType: u.idType || '', tx: u.tx.slice(0, 30) }; }
       case 'code.topup': { const u = this.user(d.token); if (!u.pin) this.fail('NEED_PIN', '請先設定支付密碼'); return { ok: true, ...this.gen('topup', d.token) }; }
       case 'code.pay': {
         const u = this.user(d.token);
@@ -1153,6 +1188,12 @@ const demo = {
         (u.plog = u.plog || []).unshift({ time: this.now(), type: 'redeem', points: -d.points, balance: u.points, note: '' });
         this.save();
         return { ok: true, points: d.points, amount: d.points, balance: u.balance, pointsTotal: u.points, time: this.now() };
+      }
+      case 'id.verify': {
+        const u = this.user(d.token);
+        if (!/^GOVID\|/.test(d.payload || '')) this.fail('ID_FORMAT', '這不是有效的「政府一戶通」二維碼');
+        u.idv = true; u.idName = '*示範'; u.idType = '示範證件'; this.save();
+        return { ok: true, idName: u.idName, idType: u.idType, time: this.now() };
       }
       case 'nopin.enable': { const u = this.user(d.token); if (u.pin !== d.pin) this.fail('PIN_WRONG', '支付密碼不正確'); u.nopin = 1; this.save(); return { ok: true }; }
       case 'nopin.disable': { const u = this.user(d.token); u.nopin = 0; this.save(); return { ok: true }; }
@@ -1258,7 +1299,7 @@ function openPage(id) {                       // 從首頁進入整頁:加一筆
 }
 function closePage() { if (pushed) history.back(); else goHome(); }
 window.addEventListener('popstate', () => { pushed = false; if (SUBPAGES.includes(current)) goHome(); });
-function goHome() { activePad = null; show(lastTab); startAuto(); refresh(); }
+function goHome() { if (state.needId) { IdV.open(); return; } activePad = null; show(lastTab); startAuto(); refresh(); }
 
 /* ═══════════════ 登入 / 註冊 ═══════════════ */
 let authMode = 'login';
@@ -1299,9 +1340,10 @@ async function submitAuth() {
 }
 // 登入後依序補齊:名字 → 支付密碼 → 首頁
 function route(r) {
-  state.needPin = !!r.needPin;
+  state.needPin = !!r.needPin; state.needId = !!r.needId;
   if (r.needName) openNamePage(false);
   else if (r.needPin) goPinSetup();
+  else if (r.needId) IdV.open();
   else enterHome();
 }
 function logout() {
@@ -1332,7 +1374,7 @@ async function saveName() {
     const r = await api('name.set', { name });
     state.name = r.name || name; $('#me-name').textContent = state.name; renderWho();
     if (nameEdit) { closePage(); toast('名字已更新'); }
-    else if (state.needPin) goPinSetup(); else enterHome();
+    else if (state.needPin) goPinSetup(); else if (state.needId) IdV.open(); else enterHome();
   } catch (e) { err(e.message); if (e.code === 'AUTH') logout(); }
   finally { btn.disabled = false; }
 }
@@ -1357,7 +1399,7 @@ setupPad.onDone = async pin => {
   }
   try {
     await api('pin.set', { pin: await kdfPin(pin, state.phone) });
-    state.needPin = false; toast('支付密碼已設定'); enterHome();
+    state.needPin = false; toast('支付密碼已設定'); if (state.needId) IdV.open(); else enterHome();
   } catch (e) { err(e.message); pin1 = null; $('#pin-title').textContent = '設定六位支付密碼'; setupPad.reset(); }
 };
 
@@ -1368,7 +1410,7 @@ function startAuto() {
   autoT = setInterval(() => { if (!document.hidden && TABS.includes(current) && !document.querySelector('.sheet.on')) refresh(); }, 20000);
 }
 function stopAuto() { clearInterval(autoT); }
-function enterHome() { activePad = null; show('home'); startAuto(); refresh(); runPendingQR(); }
+function enterHome() { if (state.needId) { IdV.open(); return; } activePad = null; show('home'); startAuto(); refresh(); runPendingQR(); }
 
 function renderWho() { $('#hd-hi').textContent = '你好,' + (state.name || '用戶'); $('#hd-av').textContent = firstChar(state.name); $('#me-av').textContent = firstChar(state.name); $('#me-name').textContent = state.name; }
 function renderBalance() {
@@ -1416,14 +1458,15 @@ function applyMe(r) {
   $('#me-phone').textContent = '+852 ' + r.phone; $('#me-name').textContent = state.name;
   state.points = r.points || 0; state.nopin = !!r.nopin;
   if (!r.bio && bioStore()) Bio.clear();              // 伺服器已撤銷(例如改了支付密碼)
-  renderWho(); renderBalance(); renderPts(); updateBioRow(); updateNopinRow(); renderTx(r.tx || []);
+  renderWho(); renderBalance(); renderPts(); updateBioRow(); updateNopinRow(); renderIdRow(r); renderTx(r.tx || []);
 }
 async function refresh() {
   try {
     const r = await api('me');
-    state.needPin = !!r.needPin;
+    state.needPin = !!r.needPin; state.needId = !!r.needId;
     if (r.needName) { state.name = ''; if (current !== 'name') openNamePage(false); return; }
     if (r.needPin) { if (current !== 'pin') goPinSetup(); return; }
+    if (r.needId) { if (!['idv', 'pg-scan'].includes(current)) IdV.open(); return; }   // 必須先通過「政府一戶通」驗證
     applyMe(r);
   } catch (e) {
     if (e.code === 'AUTH') { toast(e.message); logout(); } else toast(e.message);
@@ -1921,8 +1964,12 @@ const Recv = {
 
 const Scan = {
   on: false, stream: null, det: null,
-  async open() {
-    this.stop(); openPage('pg-scan'); this.on = true;
+  async open(mode) {
+    this.stop(); this.mode = mode || 'pay';
+    $('#sc-mine').hidden = this.mode === 'id';
+    $('#sc-tip').textContent = this.mode === 'id' ? '請對準「政府一戶通」顯示的二維碼' : '將二維碼放入框內,自動掃描';
+    if (this.mode === 'id') show('pg-scan'); else openPage('pg-scan');
+    this.on = true;
     const v = $('#sc-video');
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
@@ -1953,6 +2000,11 @@ const Scan = {
     return r && r.data;
   },
   handle(text) {
+    if (this.mode === 'id') {
+      if (String(text).indexOf('GOVID|') !== 0) { toast('這不是「政府一戶通」的二維碼'); setTimeout(() => this.loop(), 1500); return; }
+      if (navigator.vibrate) navigator.vibrate(40);
+      this.stop(); IdV.submit(text); return;
+    }
     const q = parseQR(text);
     if (!q) { toast('不支援的二維碼'); setTimeout(() => this.loop(), 1500); return; }
     if (navigator.vibrate) navigator.vibrate(40);
@@ -1988,6 +2040,66 @@ function bindV4() {
       updateNopinRow();
     } catch (e) { toast(e.message); if (e.code === 'AUTH') logout(); }
   };
+}
+
+/* ═══════════════ 身份驗證(政府一戶通) ═══════════════
+   用戶在「政府一戶通」App 顯示二維碼(GOVID|個人號碼|時段|驗證碼),E Pay 掃描後交給後端,
+   由後端以「驗證人員」身份向政府一戶通查詢;E Pay 只保存證件號碼的雜湊、遮蔽姓名與證件類型。 */
+async function decodeImageFile(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('無法讀取這張相片')); i.src = url; });
+    if ('BarcodeDetector' in window) {
+      try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(img); if (r.length && r[0].rawValue) return r[0].rawValue; } catch (e) {}
+    }
+    await needJsQR();
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    for (const side of [1000, 1600, 600]) {
+      const sc = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+      cv.width = Math.max(1, Math.round(img.naturalWidth * sc)); cv.height = Math.max(1, Math.round(img.naturalHeight * sc));
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cx.getImageData(0, 0, cv.width, cv.height);
+      const r = jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' });
+      if (r && r.data) return r.data;
+    }
+    return null;
+  } finally { URL.revokeObjectURL(url); }
+}
+const IdV = {
+  open() {
+    activePad = null; show('idv');
+    $('#idv-err').textContent = ''; $('#idv-busy').hidden = true; $('#idv-manual').hidden = true;
+  },
+  async submit(text) {
+    const err = m => { $('#idv-err').textContent = m; };
+    text = String(text || '').trim();
+    if (text.indexOf('GOVID|') !== 0) return err('請提供「政府一戶通」二維碼的內容(以 GOVID| 開頭)');
+    show('idv'); err(''); $('#idv-busy').hidden = false;
+    try {
+      const r = await api('id.verify', { payload: text });
+      state.needId = false;
+      showSuccess({ kind: 'topup', title: '身份驗證成功', amount: r.idName,
+        rows: [['證件類型', r.idType], ['驗證時間', r.time], ['驗證來源', '政府一戶通']] });
+    } catch (e) { err(e.message); if (e.code === 'AUTH') logout(); }
+    finally { $('#idv-busy').hidden = true; }
+  },
+  async fromFile(file) {
+    try {
+      $('#idv-err').textContent = ''; $('#idv-busy').hidden = false;
+      const t = await decodeImageFile(file);
+      if (!t) { $('#idv-busy').hidden = true; $('#idv-err').textContent = '相片中找不到二維碼。請截取完整的二維碼畫面,並在 30 秒內選取'; return; }
+      await this.submit(t);
+    } catch (e) { $('#idv-busy').hidden = true; $('#idv-err').textContent = e.message; }
+  },
+};
+function renderIdRow(r) { $('#me-id').textContent = r.needId ? '未驗證' : '已驗證 ✓'; $('#me-id-sub').textContent = r.needId ? '政府一戶通' : [r.idName, r.idType].filter(Boolean).join(' · '); }
+function bindIdv() {
+  $('#idv-scan').onclick = () => Scan.open('id');
+  $('#idv-file').onclick = () => $('#idv-filein').click();
+  $('#idv-filein').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) IdV.fromFile(f); };
+  $('#idv-manual-toggle').onclick = () => { $('#idv-manual').hidden = !$('#idv-manual').hidden; };
+  $('#idv-submit').onclick = () => IdV.submit($('#idv-text').value);
+  $('#idv-logout').onclick = logout;
 }
 
 /* ═══════════════ 置頂公告 / 維護暫停 ═══════════════ */
@@ -2112,16 +2224,17 @@ function bind() {
 async function bootContinue() {
   try {
     const r = await api('me');
-    state.needPin = !!r.needPin;
+    state.needPin = !!r.needPin; state.needId = !!r.needId;
     if (r.needName) { state.name = ''; openNamePage(false); }
     else if (r.needPin) goPinSetup();
+    else if (r.needId) IdV.open();
     else { show('home'); startAuto(); applyMe(r); runPendingQR(); }
   } catch (e) {
     if (e.code === 'AUTH') { state.token = ''; ls.del('epay.token'); show('auth'); } else { toast(e.message); show('auth'); }
   }
 }
 async function boot() {
-  bind(); bindV4(); applyTheme(theme); parseHash(); setAuthMode('login'); renderBalance(); renderPts(); initBanner();
+  bind(); bindV4(); bindIdv(); applyTheme(theme); parseHash(); setAuthMode('login'); renderBalance(); renderPts(); initBanner();
   Notice.set(Notice.fallback()); Notice.load(); setInterval(() => Notice.load(), 60000);
   await Bio.detect(); updateBioRow();
   if (!state.token) { show('auth'); return; }
