@@ -550,24 +550,11 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
     <div class="pin-wrap">
       <div class="idv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg></div>
       <h2>身份驗證</h2>
-      <p class="sub">使用 E Pay 前,須先用「政府一戶通」驗證身份。只需驗證一次。</p>
-      <ol class="idv-steps">
-        <li>按下「前往政府一戶通驗證」,會直接開啟「政府一戶通」App</li>
-        <li>在「政府一戶通」確認允許 E Pay 驗證你的身份</li>
-        <li>驗證完成後會自動返回 E Pay</li>
-      </ol>
-      <button class="btn" id="idv-go" type="button">前往政府一戶通驗證</button>
-      <button class="link" id="idv-other-toggle" type="button">無法跳轉?改用掃描 / 截圖 / 貼上</button>
-      <div id="idv-other" hidden>
-        <button class="btn ghost" id="idv-scan" type="button" style="margin-top:8px">掃描二維碼</button>
-        <button class="btn ghost" id="idv-file" type="button" style="margin-top:10px">選擇截圖 / 相片</button>
-        <input id="idv-filein" type="file" accept="image/*" hidden>
-        <button class="link" id="idv-manual-toggle" type="button">改為貼上二維碼內容</button>
-        <div id="idv-manual" hidden>
-          <div class="field" style="margin-top:8px"><input id="idv-text" placeholder="GOVID|…" autocomplete="off"></div>
-          <button class="btn" id="idv-submit" type="button" style="margin-top:12px">驗證</button>
-        </div>
-      </div>
+      <p class="sub">使用 E Pay 前,須先驗證身份。請輸入「政府一戶通」證件的個人號碼、出生日期和名字,三項必須準確。只需驗證一次。</p>
+      <div class="field" style="margin-top:20px"><input id="idv-no" placeholder="個人號碼" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"></div>
+      <div class="field" style="margin-top:10px"><input id="idv-birth" type="date" aria-label="出生日期"></div>
+      <div class="field" style="margin-top:10px"><input id="idv-name" placeholder="名字(中文或英文姓名)" autocomplete="off" spellcheck="false" maxlength="60"></div>
+      <button class="btn" id="idv-submit" type="button" style="margin-top:16px">驗證</button>
       <p class="err" id="idv-err"></p>
       <p class="note" id="idv-busy" hidden>驗證中,請稍候…</p>
       <p class="note">E Pay 只保存證件號碼的加密雜湊、遮蔽後的姓名和證件類型,不保存證件號碼本身。</p>
@@ -2077,6 +2064,12 @@ async function decodeImageFile(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 const IdV = {
+  async submitInfo() {
+    const no = $('#idv-no').value.trim().toUpperCase(), birth = $('#idv-birth').value, name = $('#idv-name').value.replace(/\|/g, '').trim();
+    if (!no || !birth || !name) { $('#idv-err').textContent = '請填寫全部三項'; return; }
+    await this.submit(['GOVID', no, birth, name].join('|'));
+    if (!state.needId) { $('#idv-no').value = ''; $('#idv-birth').value = ''; $('#idv-name').value = ''; }
+  },
   go() {
     const e = $('#idv-err');
     if (!CONFIG.GOVID_URL) { e.textContent = '尚未設定「政府一戶通」網址(CONFIG.GOVID_URL)'; return; }
@@ -2097,7 +2090,7 @@ const IdV = {
   },
   open() {
     activePad = null; show('idv');
-    $('#idv-err').textContent = ''; $('#idv-busy').hidden = true; $('#idv-manual').hidden = true;
+    $('#idv-err').textContent = ''; $('#idv-busy').hidden = true;
   },
   async submit(text) {
     const err = m => { $('#idv-err').textContent = m; };
@@ -2123,13 +2116,8 @@ const IdV = {
 };
 function renderIdRow(r) { $('#me-id').textContent = r.needId ? '未驗證' : '已驗證 ✓'; $('#me-id-sub').textContent = r.needId ? '政府一戶通' : [r.idName, r.idType].filter(Boolean).join(' · '); }
 function bindIdv() {
-  $('#idv-go').onclick = () => IdV.go();
-  $('#idv-other-toggle').onclick = () => { $('#idv-other').hidden = !$('#idv-other').hidden; };
-  $('#idv-scan').onclick = () => Scan.open('id');
-  $('#idv-file').onclick = () => $('#idv-filein').click();
-  $('#idv-filein').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) IdV.fromFile(f); };
-  $('#idv-manual-toggle').onclick = () => { $('#idv-manual').hidden = !$('#idv-manual').hidden; };
-  $('#idv-submit').onclick = () => IdV.submit($('#idv-text').value);
+  $('#idv-no').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/\s/g, ''); };
+  $('#idv-submit').onclick = () => IdV.submitInfo();
   $('#idv-logout').onclick = logout;
 }
 
